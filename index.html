@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1225,7 +1225,7 @@ function renderViews(){
     const del=document.createElement('button');del.className='v-del';del.title=t('ビューを削除');del.setAttribute('aria-label',t('ビューを削除'));del.innerHTML=ic('x',11);
     del.onclick=async()=>{state.views=state.views.filter(x=>x.id!==v.id);if(state.activeView===v.id)state.activeView=null;
       await DB.put('meta',{k:'views',v:state.views});renderViews();
-      toast(tf('ビュー「{name}」を削除しました',{name:esc(v.name)}),'info',{action:'元に戻す',onAction:async()=>{state.views.push(v);await DB.put('meta',{k:'views',v:state.views});renderViews()}})};
+      toast(tf('ビュー「{name}」を削除しました',{name:v.name}),'info',{action:'元に戻す',onAction:async()=>{state.views.push(v);await DB.put('meta',{k:'views',v:state.views});renderViews()}})};
     chip.appendChild(apply);chip.appendChild(del);row.appendChild(chip);
   });
 }
@@ -1398,7 +1398,7 @@ function download(name,text,mime){
   const a=document.createElement('a');a.href=url;a.download=name;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
-  toast(tf('「{name}」をダウンロードしました',{name:esc(name)}),'success');
+  toast(tf('「{name}」をダウンロードしました',{name:name}),'success');
 }
 async function copyText(text,label){
   try{await navigator.clipboard.writeText(text);toast(tf('{label}をコピーしました',{label:t(label||'テキスト')}),'success')}
@@ -1480,7 +1480,7 @@ function openMoreMenu(anchor){
   const n=active();if(!n)return;
   if(n.deletedAt){openMenu(anchor,[
     {label:'復元する',icon:'restore',fn:()=>restoreNotes([n.id])},
-    {label:'完全削除…',icon:'trash',danger:true,fn:async()=>{if(await confirmDlg('完全削除',tf('「<strong>{name}</strong>」を完全に削除します。この操作は取り消せません。',{name:esc(displayTitle(n))}),'削除する',true)){await purgeNotes([n.id]);toast('完全に削除しました','danger')}}}
+    {label:'完全削除…',icon:'trash',danger:true,fn:async()=>{if(await confirmDlg('完全削除',tf('「<strong>{name}</strong>」を完全に削除します。この操作は取り消せません。',{name:displayTitle(n)}),'削除する',true)){await purgeNotes([n.id]);toast('完全に削除しました','danger')}}}
   ]);return}
   openMenu(anchor,[
     {label:n.pinned?'ピン留めを解除':'ピン留め',icon:'pin',fn:()=>togglePin(n)},
@@ -1728,7 +1728,7 @@ $('#btnSaveView').onclick=async()=>{
   const v={id:uid(),name,tab:state.tab,query:state.query,tag:state.tag,sort:state.sort};
   state.views.push(v);state.activeView=v.id;
   await DB.put('meta',{k:'views',v:state.views});renderViews();
-  toast(tf('ビュー「{name}」を保存しました',{name:esc(name)}),'success');
+  toast(tf('ビュー「{name}」を保存しました',{name:name}),'success');
 };
 $('#selectAll').onchange=e=>{
   const arr=visibleNotes();
@@ -1750,7 +1750,7 @@ noteList.addEventListener('click',e=>{
       $('#selectAll').checked=sv===arr.length&&sv>0;$('#selectAll').indeterminate=sv>0&&sv<arr.length;
       return}
     if(a==='restore'){restoreNotes([id]);return}
-    if(a==='purge'){confirmDlg('完全削除',tf('「<strong>{name}</strong>」を完全に削除します。この操作は取り消せません。',{name:esc(displayTitle(n))}),'削除する',true).then(async ok=>{if(ok){await purgeNotes([id]);toast('完全に削除しました','danger')}});return}
+    if(a==='purge'){confirmDlg('完全削除',tf('「<strong>{name}</strong>」を完全に削除します。この操作は取り消せません。',{name:displayTitle(n)}),'削除する',true).then(async ok=>{if(ok){await purgeNotes([id]);toast('完全に削除しました','danger')}});return}
     return;
   }
   loadNote(id);closeMobileSb();
@@ -1817,7 +1817,7 @@ $('#btnExport').onclick=e=>openExportMenu(e.currentTarget);
 $('#btnMore').onclick=e=>openMoreMenu(e.currentTarget);
 $('#btnRestoreNote').onclick=()=>{const n=active();if(n)restoreNotes([n.id])};
 $('#btnPurgeNote').onclick=async()=>{const n=active();if(!n)return;
-  if(await confirmDlg('完全削除',tf('「<strong>{name}</strong>」を完全に削除します。この操作は取り消せません。',{name:esc(displayTitle(n))}),'削除する',true)){await purgeNotes([n.id]);toast('完全に削除しました','danger')}};
+  if(await confirmDlg('完全削除',tf('「<strong>{name}</strong>」を完全に削除します。この操作は取り消せません。',{name:displayTitle(n)}),'削除する',true)){await purgeNotes([n.id]);toast('完全に削除しました','danger')}};
 $('#btnFontMinus').onclick=()=>setSetting('fontSize',clamp(state.settings.fontSize-1,12,24));
 $('#btnFontPlus').onclick=()=>setSetting('fontSize',clamp(state.settings.fontSize+1,12,24));
 $('#backupChip').onclick=exportAllJson;
@@ -1917,7 +1917,7 @@ $('#drawerBody').addEventListener('click',async e=>{
   if(e.target.closest('#dwTrash')){trashNotes([n.id]);return}
   if(e.target.closest('#dwRestore')){restoreNotes([n.id]);return}
   if(e.target.closest('#dwPurge')){
-    if(await confirmDlg('完全削除',tf('「<strong>{name}</strong>」を完全に削除します。この操作は取り消せません。',{name:esc(displayTitle(n))}),'削除する',true)){await purgeNotes([n.id]);toast('完全に削除しました','danger')}
+    if(await confirmDlg('完全削除',tf('「<strong>{name}</strong>」を完全に削除します。この操作は取り消せません。',{name:displayTitle(n)}),'削除する',true)){await purgeNotes([n.id]);toast('完全に削除しました','danger')}
   }
 });
 $('#drawerBody').addEventListener('keydown',async e=>{
@@ -2035,7 +2035,7 @@ function openShortcuts(){
 }
 function openPasteRestore(){
   openModal('<div class="modal-head">'+ic('restore',18)+'<h2>貼り付けで復元</h2><button class="icon-btn" data-close="" aria-label="閉じる">'+ic('x',15)+'</button></div>'+ 
-  '<div class="modal-body"><div class="modal-msg">'+t('JSONバックアップの中身を')+'<strong>'+t('テキストとして貼り付け')+'</strong>'+t('てください。検証後、追加・更新件数を確認してから復元します。同じIDは更新日時が新しい場合のみ上書きします。')+'</div>'+ 
+  '<div class="modal-body"><div class="modal-msg">'+t('JSONバックアップの中身を<strong>テキストとして貼り付け</strong>てください。検証後、追加・更新件数を確認してから復元します。同じIDは更新日時が新しい場合のみ上書きします。')+'</div>'+ 
   '<textarea id="restoreText" placeholder=\'{"app":"offline-note-workbench","notes":[…]}\' autofocus></textarea><div class="restore-err" id="restoreErr"></div></div>'+ 
   '<div class="modal-foot"><button class="btn-cancel" data-close="">'+esc(t('キャンセル'))+'</button><button class="btn-primary" id="doRestore">検証して復元</button></div>',{wide:true});
   localizeTree($('#modalRoot .modal'));
@@ -2102,7 +2102,7 @@ function paletteActions(){
     {label:'貼り付けで復元',icon:'restore',keys:'restore import paste fukugen',fn:openPasteRestore},
     {sep:true,group:'テーマ'}
   ];
-  THEMES.forEach(t=>acts.push({label:state.settings.language==='en'?'Theme: '+t.nameEn:'テーマ：'+t.name+'（'+t.en+'）',icon:'palette',keys:'theme '+t.id+' '+t.en.toLowerCase(),fn:()=>{setSetting('theme',t.id);toast(tf('テーマ「{name}」に変更しました',{name:esc(themeName(t))}),'info')}}));
+  THEMES.forEach(t=>acts.push({label:state.settings.language==='en'?'Theme: '+t.nameEn:'テーマ：'+t.name+'（'+t.en+'）',icon:'palette',keys:'theme '+t.id+' '+t.en.toLowerCase(),fn:()=>{setSetting('theme',t.id);toast(tf('テーマ「{name}」に変更しました',{name:themeName(t)}),'info')}}));
   acts.push({sep:true,group:'ノートへ移動'});
   liveNotes().sort((a,b)=>b.updatedAt-a.updatedAt).forEach(x=>acts.push({label:displayTitle(x),icon:'file',keys:x.tags.join(' '),note:true,fn:()=>{if(state.tab==='trash'){state.tab='all';renderAll()}loadNote(x.id);closeMobileSb()}}));
   return acts;
@@ -2197,7 +2197,7 @@ async function refreshStorage(){
   txt.textContent=L(count+'件 · 約',count+' notes · ~')+fmtBytes(approx);bar.style.width='6%';
 }
 const DICT={
-'言語 / Language':'Language','表示言語 / Display language':'Display language','コマンドパレット':'Command palette','コマンド':'Commands','新規メモ':'New note','全文検索…（ / ）':'Search all notes… ( / )','すべて':'All','ピン':'Pinned','ゴミ箱':'Trash','並び順':'Sort by','更新が新しい順':'Recently updated','作成が新しい順':'Recently created','タイトル順':'Title','文字数順':'Character count','手動（ドラッグ）':'Manual (drag)','全選択':'Select all','ピン留め切替':'Toggle pin','Markdownでまとめて出力':'Export Markdown','JSONでまとめて出力':'Export JSON','復元':'Restore','ゴミ箱へ':'Move to trash','解除':'Clear selection','バックアップ推奨':'Backup recommended','ローカル保存・ネット不要':'Local storage · Offline','テーマを切替':'Switch theme','設定':'Settings','サイドバーを閉じる':'Close sidebar','現在の検索・絞り込みをビューとして保存':'Save current filters as a view','件選択':' selected','タイトル':'Title','無題のメモ（未入力なら先頭行を表示）':'Untitled note (uses the first line if empty)','表示モード':'View mode','編集':'Edit','分割':'Split','閲覧':'Preview','メモ内検索・置換':'Find and replace in note','ノート情報・履歴':'Note info and history','書き出し':'Export','その他':'More','集中モード':'Focus mode','元に戻す':'Undo','やり直し':'Redo','太字':'Bold','斜体':'Italic','取り消し線':'Strikethrough','ハイライト':'Highlight','箇条書き':'Bulleted list','番号付きリスト':'Numbered list','チェックリスト':'Checklist','引用':'Quote','コード':'Code','リンク':'Link','表を挿入':'Insert table','区切り線':'Horizontal rule','今日の日付を挿入':'Insert today’s date','検索…':'Search…','置換後…':'Replace with…','置換':'Replace','全置換':'Replace all','前へ':'Previous','次へ':'Next','大文字・小文字を区別':'Match case','閉じる':'Close','ゴミ箱内のメモは閲覧のみです（30日後に自動で完全削除）':'Notes in Trash are read-only and permanently deleted after 30 days','復元する':'Restore note','今すぐ完全削除':'Delete permanently now','ここに書きはじめる…':'Start writing here…','最初のノートを作成しましょう。書いた瞬間から、このブラウザの中だけに保存されます。外部への通信は一切ありません。':'Create your first note. It is saved in this browser as you type. No external communication.','最初のノート':'Create first note','ノート情報':'Note information','すべてのノート':'All notes','キャンセル':'Cancel','保存':'Save','テーマ':'Theme','エディタ':'Editor','本文フォント':'Editor font','ゴシック（デフォルト）':'Sans-serif (default)','明朝':'Serif','等幅':'Monospace','文字サイズ':'Font size','行間':'Line spacing','本文の最大幅':'Maximum content width','スクロール同期':'Scroll sync','分割表示で編集とプレビューを連動':'Sync editor and preview in split mode','データ':'Data','前回バックアップ: ':'Last backup: ','未実施':'Not yet',' ／ 以降の変更: ':' · Changes since: ','件 ／ 永続化: ':' · Persistent storage: ','許可済み':'Granted','未許可（ブラウザ判断）':'Not granted (browser controlled)','全ノートをJSONバックアップ':'Back up all notes as JSON','ダウンロードのみ。ファイルの読み込みは行いません':'Download only. No files are read.','一覧をCSV出力':'Export list as CSV','BOM付き · Excelでそのまま開けます':'Includes BOM · Opens in Excel','貼り付けで復元':'Restore from paste','バックアップJSONをテキストとして貼り付けてマージ':'Paste backup JSON as text to merge','サンプルノートを追加':'Add sample notes','ガイドやサンプルをもう一度投入':'Add guides and samples again','ゴミ箱を空にする':'Empty trash','取り消せません':'Cannot be undone','全データを削除':'Delete all data','ノート・履歴・ビューをすべて消去':'Delete all notes, history, and views','ヘルプ':'Help','キーボードショートカット':'Keyboard shortcuts','一覧を表示':'Show list','このアプリについて':'About this app','完全オフライン・依存ゼロ・単一ファイル。':'Fully offline · Zero dependencies · Single file.','保存先はこのブラウザの IndexedDB のみ。外部サーバー・CDN・APIへの通信は一切ありません。':'Data is stored only in this browser’s IndexedDB. No external servers, CDNs, or API requests.','「クラウドに預けたくないメモ」のための、静かで速い書き場所です。':'A quiet, fast place for notes you do not want to put in the cloud.','30日経過した':'Older than 30 days: ','件を自動削除しました':' notes automatically deleted','IndexedDBへのローカル保存を開始しました。ネット接続は不要です。':'Local storage in IndexedDB is ready. No internet connection is needed.','永続保存（IndexedDB）が利用できません。このタブを閉じると内容は失われます。':'Persistent storage (IndexedDB) is unavailable. Content may be lost when this tab closes.','こまめにエクスポート':'Export backups regularly','ローカル保存':'Local storage','ネット不要':'No internet required','コピー':'Copy','タグ':'Tags','タグを追加':'Add tag','ピン留め':'Pin','複製':'Duplicate','削除':'Delete','完全削除':'Delete permanently','バックアップ':'Backup','復元する':'Restore','更新日時':'Updated','作成日時':'Created','ノート':'Note','履歴':'History','スナップショット':'Snapshot','検索':'Search','全件':'All','データを保存しました':'Data saved','保存中…':'Saving…','編集中…':'Editing…','保存済み':'Saved','保存に失敗':'Save failed','別のタブでこのノートが更新されました。現在の内容は保持しています。':'This note was updated in another tab. Your current content has been kept.','最新を読み込む':'Load latest','スナップショットを削除しました':'Snapshot deleted','スナップショットを保存しました':'Snapshot saved','完全に削除しました':'Permanently deleted','サンプルノートを追加しました':'Sample notes added','ゴミ箱はすでに空です':'Trash is already empty','ゴミ箱を空にしました':'Trash emptied','本当に全データを消去しますか？':'Delete all data?','すべてのデータを完全に消去しました':'All data has been permanently deleted','すべて完全に消去する':'Delete everything permanently','空にする':'Empty','削除する':'Delete','現在の内容':'Current content','ノートを作成':'Create note','ノートを複製':'Duplicate note','ノートを復元':'Restore note','タイトルを入力':'Enter a title','無題':'Untitled','未分類':'Untagged','手動':'Manual','文字':'characters','件':'items','表示':'View','編集のみ':'Editor only','プレビューのみ':'Preview only','集中モードを解除':'Exit focus mode','フォント':'Font','ライトモード':'Light mode','ダークモード':'Dark mode','ダークモード（イエロー）':'Dark mode (Yellow)','ダークモード（ライム）':'Dark mode (Lime)','テーマを切替':'Switch theme','データをエクスポート':'Export data','Markdownで書き出し':'Export Markdown','テキストで書き出し':'Export text','HTMLで書き出し':'Export HTML','JSONバックアップ':'JSON backup','CSV出力':'Export CSV','復元・マージ':'Restore / merge','バックアップを作成':'Create backup','データを復元':'Restore data','ショートカット一覧':'Shortcut list','コマンドパレットを開く':'Open command palette','保存先':'Storage location','IndexedDB':'IndexedDB','プライバシー':'Privacy','外部通信':'External requests','なし':'None','オン':'On','オフ':'Off','新規ノートを作成':'Create new note','編集モード':'Edit mode','分割表示':'Split view','プレビューのみ':'Preview only','ノート内検索・置換':'Find and replace in note','ノート情報・履歴を開く':'Open note info and history','スナップショットを保存':'Save snapshot','ピン留め切替':'Toggle pin','Markdownでダウンロード':'Download Markdown','HTMLでダウンロード':'Download HTML','ゴミ箱へ移動':'Move to trash','設定を開く':'Open settings','ショートカット一覧':'Shortcut list','テーマ：':'Theme: ','ノートへ移動':'Go to note','該当するコマンド・ノートがありません':'No matching commands or notes','ノートを複製':'Duplicate note','完全削除':'Delete permanently','タグなし':'No tags','アウトライン':'Outline','バージョン履歴':'Version history','今すぐスナップショットを保存':'Save snapshot now','操作':'Actions','ノート情報':'Note info','作成':'Created','更新':'Updated','文字数':'Characters','行数':'Lines','タグなし':'No tags','ノートがありません':'No notes','ゴミ箱は空です':'Trash is empty','該当するノートがありません':'No matching notes','条件をクリアしてみてください':'Try clearing the filters','ピン留めしたノートがここに出ます':'Pinned notes will appear here','ゴミ箱を空にする':'Empty trash','バックアップを推奨':'Backup recommended','テーマ「':'Theme “','に変更しました':' changed','コピーしました':'Copied','変更を保存しました':'Changes saved','変更が保存されました':'Changes saved','削除しました':'Deleted','更新しました':'Updated','追加しました':'Added','復元完了':'Restore complete','復元一部失敗':'Partial restore failure','ノートを選択':'Select a note','選択':'Select','今日':'Today','昨日':'Yesterday','月':'Month','日':'Day','してください。':''
+'言語 / Language':'Language','表示言語 / Display language':'Display language','コマンドパレット':'Command palette','コマンド':'Commands','新規メモ':'New note','全文検索…（ / ）':'Search all notes… ( / )','すべて':'All','ピン':'Pinned','ゴミ箱':'Trash','並び順':'Sort by','更新が新しい順':'Recently updated','作成が新しい順':'Recently created','タイトル順':'Title','文字数順':'Character count','手動（ドラッグ）':'Manual (drag)','全選択':'Select all','ピン留め切替':'Toggle pin','Markdownでまとめて出力':'Export Markdown','JSONでまとめて出力':'Export JSON','復元':'Restore','ゴミ箱へ':'Move to trash','解除':'Clear selection','バックアップ推奨':'Backup recommended','ローカル保存・ネット不要':'Local storage · Offline','テーマを切替':'Switch theme','設定':'Settings','サイドバーを閉じる':'Close sidebar','現在の検索・絞り込みをビューとして保存':'Save current filters as a view','件選択':' selected','タイトル':'Title','無題のメモ（未入力なら先頭行を表示）':'Untitled note (uses the first line if empty)','表示モード':'View mode','編集':'Edit','分割':'Split','閲覧':'Preview','メモ内検索・置換':'Find and replace in note','ノート情報・履歴':'Note info and history','書き出し':'Export','その他':'More','集中モード':'Focus mode','元に戻す':'Undo','やり直し':'Redo','太字':'Bold','斜体':'Italic','取り消し線':'Strikethrough','ハイライト':'Highlight','箇条書き':'Bulleted list','番号付きリスト':'Numbered list','チェックリスト':'Checklist','引用':'Quote','コード':'Code','リンク':'Link','表を挿入':'Insert table','区切り線':'Horizontal rule','今日の日付を挿入':'Insert today’s date','検索…':'Search…','置換後…':'Replace with…','置換':'Replace','全置換':'Replace all','前へ':'Previous','次へ':'Next','大文字・小文字を区別':'Match case','閉じる':'Close','ゴミ箱内のメモは閲覧のみです（30日後に自動で完全削除）':'Notes in Trash are read-only and permanently deleted after 30 days','復元する':'Restore note','今すぐ完全削除':'Delete permanently now','ここに書きはじめる…':'Start writing here…','最初のノートを作成しましょう。書いた瞬間から、このブラウザの中だけに保存されます。外部への通信は一切ありません。':'Create your first note. It is saved in this browser as you type. No external communication.','最初のノート':'Create first note','ノート情報':'Note information','すべてのノート':'All notes','キャンセル':'Cancel','保存':'Save','テーマ':'Theme','エディタ':'Editor','本文フォント':'Editor font','ゴシック（デフォルト）':'Sans-serif (default)','明朝':'Serif','等幅':'Monospace','文字サイズ':'Font size','行間':'Line spacing','本文の最大幅':'Maximum content width','スクロール同期':'Scroll sync','分割表示で編集とプレビューを連動':'Sync editor and preview in split mode','データ':'Data','前回バックアップ: ':'Last backup: ','未実施':'Not yet',' ／ 以降の変更: ':' · Changes since: ','件 ／ 永続化: ':' · Persistent storage: ','許可済み':'Granted','未許可（ブラウザ判断）':'Not granted (browser controlled)','全ノートをJSONバックアップ':'Back up all notes as JSON','ダウンロードのみ。ファイルの読み込みは行いません':'Download only. No files are read.','一覧をCSV出力':'Export list as CSV','BOM付き · Excelでそのまま開けます':'Includes BOM · Opens in Excel','貼り付けで復元':'Restore from paste','バックアップJSONをテキストとして貼り付けてマージ':'Paste backup JSON as text to merge','サンプルノートを追加':'Add sample notes','ガイドやサンプルをもう一度投入':'Add guides and samples again','ゴミ箱を空にする':'Empty trash','取り消せません':'Cannot be undone','全データを削除':'Delete all data','ノート・履歴・ビューをすべて消去':'Delete all notes, history, and views','ヘルプ':'Help','キーボードショートカット':'Keyboard shortcuts','一覧を表示':'Show list','このアプリについて':'About this app','完全オフライン・依存ゼロ・単一ファイル。':'Fully offline · Zero dependencies · Single file.','保存先はこのブラウザの IndexedDB のみ。外部サーバー・CDN・APIへの通信は一切ありません。':'Data is stored only in this browser’s IndexedDB. No external servers, CDNs, or API requests.','「クラウドに預けたくないメモ」のための、静かで速い書き場所です。':'A quiet, fast place for notes you do not want to put in the cloud.','30日経過した':'Older than 30 days: ','件を自動削除しました':' notes automatically deleted','IndexedDBへのローカル保存を開始しました。ネット接続は不要です。':'Local storage in IndexedDB is ready. No internet connection is needed.','永続保存（IndexedDB）が利用できません。このタブを閉じると内容は失われます。':'Persistent storage (IndexedDB) is unavailable. Content may be lost when this tab closes.','こまめにエクスポート':'Export backups regularly','ローカル保存':'Local storage','ネット不要':'No internet required','コピー':'Copy','タグ':'Tags','タグを追加':'Add tag','ピン留め':'Pin','複製':'Duplicate','削除':'Delete','完全削除':'Delete permanently','バックアップ':'Backup','復元する':'Restore','更新日時':'Updated','作成日時':'Created','ノート':'Note','履歴':'History','スナップショット':'Snapshot','検索':'Search','全件':'All','データを保存しました':'Data saved','保存中…':'Saving…','編集中…':'Editing…','保存済み':'Saved','保存に失敗':'Save failed','別のタブでこのノートが更新されました。現在の内容は保持しています。':'This note was updated in another tab. Your current content has been kept.','最新を読み込む':'Load latest','スナップショットを削除しました':'Snapshot deleted','スナップショットを保存しました':'Snapshot saved','完全に削除しました':'Permanently deleted','サンプルノートを追加しました':'Sample notes added','ゴミ箱はすでに空です':'Trash is already empty','ゴミ箱を空にしました':'Trash emptied','本当に全データを消去しますか？':'Delete all data?','すべてのデータを完全に消去しました':'All data has been permanently deleted','すべて完全に消去する':'Delete everything permanently','空にする':'Empty','削除する':'Delete','現在の内容':'Current content','ノートを作成':'Create note','ノートを複製':'Duplicate note','ノートを復元':'Restore note','タイトルを入力':'Enter a title','無題':'Untitled','未分類':'Untagged','手動':'Manual','文字':'characters','件':'items','表示':'View','編集のみ':'Editor only','プレビューのみ':'Preview only','集中モードを解除':'Exit focus mode','フォント':'Font','ライトモード':'Light mode','ダークモード':'Dark mode','ダークモード（イエロー）':'Dark mode (Yellow)','ダークモード（ライム）':'Dark mode (Lime)','テーマを切替':'Switch theme','データをエクスポート':'Export data','Markdownで書き出し':'Export Markdown','テキストで書き出し':'Export text','HTMLで書き出し':'Export HTML','JSONバックアップ':'JSON backup','CSV出力':'Export CSV','復元・マージ':'Restore / merge','バックアップを作成':'Create backup','データを復元':'Restore data','ショートカット一覧':'Shortcut list','コマンドパレットを開く':'Open command palette','保存先':'Storage location','IndexedDB':'IndexedDB','プライバシー':'Privacy','外部通信':'External requests','なし':'None','オン':'On','オフ':'Off','新規ノートを作成':'Create new note','編集モード':'Edit mode','分割表示':'Split view','プレビューのみ':'Preview only','ノート内検索・置換':'Find and replace in note','ノート情報・履歴を開く':'Open note info and history','スナップショットを保存':'Save snapshot','ピン留め切替':'Toggle pin','Markdownでダウンロード':'Download Markdown','HTMLでダウンロード':'Download HTML','ゴミ箱へ移動':'Move to trash','設定を開く':'Open settings','ショートカット一覧':'Shortcut list','テーマ：':'Theme: ','ノートへ移動':'Go to note','該当するコマンド・ノートがありません':'No matching commands or notes','ノートを複製':'Duplicate note','完全削除':'Delete permanently','タグなし':'No tags','アウトライン':'Outline','バージョン履歴':'Version history','今すぐスナップショットを保存':'Save snapshot now','操作':'Actions','ノート情報':'Note info','作成':'Created','更新':'Updated','文字数':'Characters','行数':'Lines','タグなし':'No tags','ノートがありません':'No notes','ゴミ箱は空です':'Trash is empty','該当するノートがありません':'No matching notes','条件をクリアしてみてください':'Try clearing the filters','ピン留めしたノートがここに出ます':'Pinned notes will appear here','ゴミ箱を空にする':'Empty trash','バックアップを推奨':'Backup recommended','テーマ「':'Theme “','に変更しました':' changed','コピーしました':'Copied','変更を保存しました':'Changes saved','変更が保存されました':'Changes saved','削除しました':'Deleted','更新しました':'Updated','追加しました':'Added','復元完了':'Restore complete','復元一部失敗':'Partial restore failure','ノートを選択':'Select a note','選択':'Select','今日':'Today','昨日':'Yesterday','月':'Month','日':'Day'
 };
 Object.assign(DICT,{
 '白紙は、可能性。':'A blank page, full of possibility.',
@@ -2228,9 +2228,7 @@ Object.assign(DICT,{
 '{date} の内容（{chars}字）に戻します。<strong>現在の内容は自動でスナップショットに退避</strong>されます。':'Restore the content from {date} ({chars} characters). <strong>Your current content will be saved as a snapshot first.</strong>',
 '<strong>{a}件</strong>を追加、<strong>{u}件</strong>を更新します。その他の同一IDはスキップします。続行しますか？':'<strong>{a} notes</strong> will be added and <strong>{u} notes</strong> updated. Other notes with the same ID are skipped. Continue?',
 '現在の検索語・タグ・タブ・並び順を名前付きで保存します。':'Save the current search, tag, tab, and sort order under a name.',
-'JSONバックアップの中身を':'Paste the contents of a JSON backup ',
-'テキストとして貼り付け':'as text',
-'てください。検証後、追加・更新件数を確認してから復元します。同じIDは更新日時が新しい場合のみ上書きします。':'. After validation, you will confirm the numbers before restoring. Notes with the same ID are overwritten only when the backup is newer.',
+'JSONバックアップの中身を<strong>テキストとして貼り付け</strong>てください。検証後、追加・更新件数を確認してから復元します。同じIDは更新日時が新しい場合のみ上書きします。':'Paste the contents of a JSON backup <strong>as text</strong>. After validation, you will confirm the counts before restoring. Notes with the same ID are overwritten only when the backup is newer.',
 'バックアップJSONを貼り付けてください。':'Paste the backup JSON.',
 'バックアップが大きすぎます（上限25MB）。':'The backup is too large (limit 25 MB).',
 'JSONとして解析できませんでした。バックアップ全文を貼り付けてください。':'Could not parse the JSON. Paste the entire backup.',
@@ -2251,7 +2249,7 @@ Object.assign(DICT,{
 // MutationObserver, and note content (titles, bodies, tags, snippets) is
 // never walked or rewritten.
 function t(s){return state.settings.language==='en'?(DICT[s]!==undefined?DICT[s]:s):s}
-function tf(s,map){let out=t(s);for(const k in map)out=out.split('{'+k+'}').join(String(map[k]));return out}
+function tf(s,map){const out=t(s);if(!map)return out;return out.replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(map,k)?esc(String(map[k])):m)}
 function themeName(th){return state.settings.language==='en'?th.nameEn:th.name}
 const shellOriginals=new WeakMap();
 function localizeTree(root){
@@ -2336,7 +2334,7 @@ async function init(){
 for(const n of state.notes){
   if(typeof n.title!=='string' || !n.title.startsWith('はじめに — Offline Note Workbench の使い方') || typeof n.body!=='string' || !n.body.includes('このツールの存在理由')) continue;
   const fixed=n.body.replace(/^(\s*#\s*)オフライン\s+ノート\s+Workbench\s+へようこそ/m,'$1Offline Note Workbench へようこそ');
-  if(fixed!==n.body){n.body=fixed;n.updatedAt=Date.now();DB.put('notes',n);}
+  if(fixed!==n.body){n.body=fixed;DB.saveAux(n);}
 }
 
   // Same scoping for the data-safety section: replace the old wording inside
@@ -2355,7 +2353,7 @@ for(const n of state.notes){
         .split('| All notes | JSON backup |').join('| All notes (backup) | JSON |')
         .split('| Note list | CSV (BOM, Excel-friendly) |').join('| The note list | CSV (opens in Excel) |');
     }
-    if(fixed&&fixed!==n.body){n.body=fixed;n.updatedAt=Date.now();DB.put('notes',n);}
+    if(fixed&&fixed!==n.body){n.body=fixed;DB.saveAux(n);}
   }
 
   (Array.isArray(versions)?versions:[]).forEach(v=>{
@@ -2375,7 +2373,7 @@ for(const n of state.notes){
   if(expired.length){await purgeNotes(expired);toast(tf('30日経過した{n}件を自動削除しました',{n:expired.length}),'info')}
   if(innerWidth<=720)state.mode='edit';
   applySettings();
-  applyLanguage(state.settings.language||'ja');
+  applyLanguage(state.settings.language);
   $('#sortSel').value=state.sort;
   ensureActive();
   renderAll();
@@ -2384,7 +2382,14 @@ for(const n of state.notes){
   document.body.classList.remove('booting');
   document.body.classList.add('ready');
   setTimeout(()=>{const b=$('#boot');if(b)b.remove()},600);
-  if(!metaInstalled)setTimeout(()=>toast('IndexedDBへのローカル保存を開始しました。ネット接続は不要です。','success'),700);
+  if(!metaInstalled)setTimeout(showFirstRunWelcome,500);
+}
+function showFirstRunWelcome(){
+  state.settings.languageChosen=true;persistSettings.now();
+  openModal('<div class="modal-head">'+ic('note',18)+'<h2>Welcome to Offline Note Workbench</h2></div>'+
+  '<div class="modal-body"><div class="modal-msg">The interface starts in <strong>English</strong>. You can switch to Japanese anytime in <strong>Settings \u2192 Language</strong>.<br><br>日本語でお使いになりたい場合は、設定の「言語」から日本語に切り替えられます。</div></div>'+
+  '<div class="modal-foot"><button class="btn-cancel" id="welcomeJa">日本語に切り替える</button><button class="btn-primary" data-close="ok">OK</button></div>');
+  $('#welcomeJa').onclick=()=>{closeModal(true);setLanguage('ja')};
 }
 init().catch(()=>{
   document.body.classList.remove('booting');document.body.classList.add('ready');
