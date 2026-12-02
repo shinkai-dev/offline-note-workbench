@@ -17,11 +17,11 @@ Offline Note Workbench saves notes in the browser's IndexedDB database—not in 
 - **Backup and export** — JSON backup, Markdown/text/HTML export, and CSV note-list export.
 - **Personalized display** — Four themes, editor fonts, font size, line spacing, and content width settings.
 - **Keyboard control** — Command palette and keyboard shortcuts.
-- **English and Japanese UI** — English is the default. Change the display language in Settings; the choice is saved in the browser. First-run guide and Markdown cheat-sheet notes are also created in English when English is selected.
+- **English and Japanese UI** — English is the default. Change the display language in Settings; the choice is saved in the browser. On first run, both English and Japanese versions of the guide and the Markdown cheat sheet are created (four notes), with the English guide first.
 
 ## Getting started
 
-1. Download [`offline-note-workbench.html`](./offline-note-workbench.html).
+1. Download [`index.html`](./index.html).
 2. Open the downloaded HTML file in a supported browser.
 3. Select **New note** in the sidebar and start writing.
 
@@ -74,7 +74,7 @@ Data is managed separately for each browser and browser profile. There is no aut
 
 - Light theme
 - Dark theme
-- Graphite dark theme
+- Yellow dark theme
 - Lime dark theme
 - Sans-serif, serif, and monospace editor fonts
 - Adjustable font size, line spacing, and maximum content width
@@ -150,11 +150,11 @@ Offline Note Workbench は、ノートをクラウドや通常のローカルフ
 - **バックアップと書き出し** — JSONバックアップ、Markdown・テキスト・HTML形式の書き出し、CSV形式での一覧出力。
 - **表示の調整** — 4種類のテーマ、フォント、文字サイズ、行間、本文幅の設定。
 - **キーボード操作** — コマンドパレットや各種ショートカット。
-- **日英切り替え** — 英語がデフォルト。設定画面から日本語に切り替えでき、選択はブラウザに保存されます。初回作成されるガイドとMarkdownチートシートも、英語選択時は英語で作成されます。
+- **日英切り替え** — 英語がデフォルト。設定画面から日本語に切り替えでき、選択はブラウザに保存されます。初回は英語版・日本語版のガイドとMarkdownチートシート（計4件）が作成され、英語ガイドが先頭に表示されます。
 
 ## はじめかた
 
-1. [`offline-note-workbench.html`](./offline-note-workbench.html) をダウンロードします。
+1. [`index.html`](./index.html) をダウンロードします。
 2. ダウンロードしたHTMLファイルを、対応ブラウザで開きます。
 3. 左側の「新規メモ」からノートを作成し、本文を書き始めます。
 
@@ -207,7 +207,7 @@ Offline Note Workbench は、ノートをクラウドや通常のローカルフ
 
 - ライトモード
 - ダークモード
-- ダークモード（グラファイト）
+- ダークモード（イエロー）
 - ダークモード（ライム）
 - 本文フォントの切り替え（ゴシック・明朝・等幅）
 - 文字サイズ、行間、本文の最大幅の調整
@@ -263,12 +263,12 @@ Offline Note Workbench は、ノートをクラウドや通常のローカルフ
 IndexedDBに対応した最新のデスクトップブラウザでの利用を想定しています。HTMLファイルを直接開く方法では、ブラウザによってローカルファイルの保存動作が異なる場合があります。保存に関する警告が表示された場合は、別のブラウザで試すか、利用環境の設定を確認してください。
 
 
-### v3 localization fix
-- Language selection now resolves exact UI catalog entries only; it no longer replaces substrings in text.
+### Localization notes
+- Language selection resolves exact UI catalog entries only; it does not replace substrings in text.
 - Product name and user-authored note content remain unchanged.
-- Japanese remains the default language.
+- English is the default language.
 
 
 ## Language / 言語
 
-Japanese is the default UI language. Choose English or Japanese in Settings. The product name `Offline Note Workbench` and user-authored note content (titles, body, tags) are not translated. / 初期表示は日本語です。設定から English / 日本語を選択できます。製品名とユーザー作成のノート内容は翻訳されません。
+English is the default UI language. Choose English or Japanese in Settings. The product name `Offline Note Workbench` and user-authored note content (titles, body, tags) are not translated. / 初期表示は英語です。設定から English / 日本語を選択できます。製品名とユーザー作成のノート内容は翻訳されません。
